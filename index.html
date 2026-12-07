@@ -61,7 +61,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 6px;font-weight:800}
 .lead{color:var(--mute);margin:0 0 26px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px}
-.course{background:var(--card);border-radius:24px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;text-align:left;border:0;padding:0;transition:transform .25s cubic-bezier(.2,.8,.3,1.4),box-shadow .25s}
+.course{cursor:pointer;width:100%;min-width:0;background:var(--card);border-radius:24px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;text-align:left;border:0;padding:0;transition:transform .25s cubic-bezier(.2,.8,.3,1.4),box-shadow .25s}
 .course:hover{transform:translateY(-6px) rotate(-.4deg)}
 .course .art{width:100%;align-self:stretch;box-sizing:border-box;height:170px;display:grid;place-items:center;position:relative}
 .course .art img{height:150px;width:auto;transition:transform .35s cubic-bezier(.2,.8,.3,1.5)}
@@ -1058,10 +1058,10 @@ function home(){
 }
 function card(c){
  const open=unlocked.has(c.id), nw=c.lessons.filter(isNew).pop();
- return `<button class="course" data-course="${c.id}"><div class="art" style="background:${c.color}"><img src="${c.img}" alt="">
+ return `<div class="course" role="button" tabindex="0" data-course="${c.id}"><div class="art" style="background:${c.color}"><img src="${c.img}" alt="">
   ${nw?`<span class="new">Nový kvíz: lekce ${nw.n}</span>`:""}<span class="lock" title="${open?"Odemčeno":"Zamčeno"}">${open?OPEN:LOCK}</span></div>
   <div class="body"><h3>${esc(c.name)}</h3><div class="meta">${lekci(c.lessons.length)} · ${c.lessons.reduce((s,l)=>s+qs(c,l).length,0)} otázek</div>
-  <div class="cta"><span>${open?"Pokračovat":"Odemknout heslem"}</span><span class="arr">${ARR}</span></div></div></button>`;
+  <div class="cta"><span>${open?"Pokračovat":"Odemknout heslem"}</span><span class="arr">${ARR}</span></div></div></div>`;
 }
 
 /* ---------- HESLO ---------- */
@@ -1196,6 +1196,7 @@ document.addEventListener("click",e=>{
 $("#modal").addEventListener("click",e=>{if(e.target.id=="modal")close()});
 document.addEventListener("keydown",e=>{
  if(e.key=="Escape")return close();
+ if((e.key=="Enter"||e.key==" ")&&e.target.classList&&e.target.classList.contains("course")){e.preventDefault();return e.target.click()}
  if(!Q||!$("#opts")||e.target.tagName=="INPUT")return;
  const q=Q.list[Q.i],k="1234".indexOf(e.key)>-1?"1234".indexOf(e.key):"abcd".indexOf(e.key.toLowerCase());
  if(k>-1&&k<q.o.length&&Q.res.length==Q.i)answer(k);
